@@ -1,7 +1,5 @@
-# EXPERIMENT--05-INTERFACING-A-4X4-MATRIX-KEYPAD-AND-DISPLAY-THE-OUTPUT-ON-LCD
-## Name: Arunmozhi Varman T
-## Roll.No: 212223230022
-## Dept: B.Tech AI&DS
+### EXPERIMENT--05-INTERFACING-A-4X4-MATRIX-KEYPAD-AND-DISPLAY-THE-OUTPUT-ON-LCD
+
 ## Aim: 
 To Interface a 4X4 matrix keypad and show the output on 16X2 LCD display to ARM controller , and simulate it in Proteus
 ## Components required: 
@@ -49,8 +47,81 @@ Whereas in 8 bit mode we can send the 8-bit data directly in one stroke since we
 
 There are some preset commands instructions in LCD, which we need to send to LCD through some microcontroller. Some important command instructions are given below:
 
+Hex Code
 
+Command to LCD Instruction Register
 
+0F
+
+LCD ON, cursor ON
+
+01
+
+Clear display screen
+
+02
+
+Return home
+
+04
+
+Decrement cursor (shift cursor to left)
+
+06
+
+Increment cursor (shift cursor to right)
+
+05
+
+Shift display right
+
+07
+
+Shift display left
+
+0E
+
+Display ON, cursor blinking
+
+80
+
+Force cursor to beginning of first line
+
+C0
+
+Force cursor to beginning of second line
+
+38
+
+2 lines and 5×7 matrix
+
+83
+
+Cursor line 1 position 3
+
+3C
+
+Activate second line
+
+08
+
+Display OFF, cursor OFF
+
+C1
+
+Jump to second line, position 1
+
+OC
+
+Display ON, cursor OFF
+
+C1
+
+Jump to second line, position 1
+
+C2
+
+Jump to second line, position 2
  
 ## Procedure:
  1. click on STM 32 CUBE IDE, the following screen will appear 
@@ -106,192 +177,162 @@ https://engineeringxpert.com/wp-content/uploads/2022/04/26.png
 
 ![image](https://user-images.githubusercontent.com/36288975/233856904-99eb708a-c907-4595-9025-c9dbd89b8879.png)
 
-## CIRCUIT DIAGRAM 
-
-![0](https://github.com/Suriya-Pravin-M/EXPERIMENT--05-INTERFACING-A-4X4-MATRIX-KEYPAD-AND-DISPLAY-THE-OUTPUT-ON-LCD/assets/150010919/996b3ab4-578d-4561-815e-d871115b1a3b)
-
-
 ## STM 32 CUBE PROGRAM :
 ```
-
 #include "main.h"
-#include <stdbool.h>
 #include "lcd.h"
+#include <stdbool.h>
 
 bool col1,col2,col3,col4;
-void SystemClock_config(void);
-
 
 void SystemClock_Config(void);
 static void MX_GPIO_Init(void);
+void key(void);
+
+Lcd_PortType ports[] = {GPIOA,GPIOA,GPIOA,GPIOA};
+Lcd_PinType pins[] = {GPIO_PIN_3,GPIO_PIN_2,GPIO_PIN_1,GPIO_PIN_0};
+Lcd_HandleTypeDef lcd;
 
 int main(void)
 {
-  
   HAL_Init();
-
   SystemClock_Config();
-
-
   MX_GPIO_Init();
-  
   while (1)
   {
-    key();
-    HAL_Delay(1000);
+	  key();
   }
- 
 }
-
 void key()
 {
-	 Lcd_PortType ports[] = { GPIOA, GPIOA, GPIOA, GPIOA };
-	  Lcd_PinType pins[] = { GPIO_PIN_3, GPIO_PIN_2, GPIO_PIN_1, GPIO_PIN_0 };
-	  Lcd_HandleTypeDef lcd;
-	  lcd = Lcd_create(ports, pins, GPIOB, GPIO_PIN_0, GPIOB, GPIO_PIN_1, LCD_4_BIT_MODE);
+	lcd=Lcd_create(ports,pins,GPIOB,GPIO_PIN_0,GPIOB,GPIO_PIN_1,LCD_4_BIT_MODE);
+		HAL_GPIO_WritePin(GPIOC,GPIO_PIN_0,GPIO_PIN_RESET);
+		HAL_GPIO_WritePin(GPIOC,GPIO_PIN_1,GPIO_PIN_SET);
+		HAL_GPIO_WritePin(GPIOC,GPIO_PIN_2,GPIO_PIN_SET);
+		HAL_GPIO_WritePin(GPIOC,GPIO_PIN_3,GPIO_PIN_SET);
 
+		col1=HAL_GPIO_ReadPin(GPIOC,GPIO_PIN_4);
+		col2=HAL_GPIO_ReadPin(GPIOC,GPIO_PIN_5);
+		col3=HAL_GPIO_ReadPin(GPIOC,GPIO_PIN_6);
+		col4=HAL_GPIO_ReadPin(GPIOC,GPIO_PIN_7);
+		Lcd_cursor(&lcd,0,1);
 
-	  HAL_GPIO_WritePin(GPIOC, GPIO_PIN_0, GPIO_PIN_RESET);
-	  HAL_GPIO_WritePin(GPIOC, GPIO_PIN_1, GPIO_PIN_SET);
-	  HAL_GPIO_WritePin(GPIOC, GPIO_PIN_2, GPIO_PIN_SET);
-	  HAL_GPIO_WritePin(GPIOC, GPIO_PIN_3, GPIO_PIN_SET);
+		if(!col1)
+		{
+			Lcd_string(&lcd,"Key 7\n");
+			HAL_Delay(1000);
+		}
+		else if(!col2)
+		{
+			Lcd_string(&lcd,"Key 8\n");
+			HAL_Delay(1000);
+		}
+		else if(!col3)
+		{
+			Lcd_string(&lcd,"Key 9\n");
+			HAL_Delay(1000);
+		}
+		else if(!col4)
+		{
+			Lcd_string(&lcd,"Key % \n");
+			HAL_Delay(1000);
+		}
 
-	  col1 = HAL_GPIO_ReadPin(GPIOC, GPIO_PIN_4);
-	  col2 = HAL_GPIO_ReadPin(GPIOC, GPIO_PIN_5);
-	  col3 = HAL_GPIO_ReadPin(GPIOC, GPIO_PIN_6);
-	  col4 = HAL_GPIO_ReadPin(GPIOC, GPIO_PIN_7);
-	  if(!col1)
-	  {
-		  Lcd_cursor(&lcd, 0,1);
-		  Lcd_string(&lcd, " 7\n");
-		  col1=1;
-	  }
-	  else if(!col2)
-	  {
-	  		  Lcd_cursor(&lcd, 0,1);
-	  		  Lcd_string(&lcd, " 8\n");
-	  		  col2=1;
-	  }
-	  else if(!col3)
-	  	  {
-	  	  		  Lcd_cursor(&lcd, 0,1);
-	  	  		  Lcd_string(&lcd, "9\n");
-	  	  		  col3=1;
-	  	  }
-	  else if(!col4)
-	  	  {
-	  	  		  Lcd_cursor(&lcd, 0,1);
-	  	  		  Lcd_string(&lcd, "/ \n");
-	  	  		  col4=1;
-	  	  }
-	  HAL_Delay(200);
-	  HAL_GPIO_WritePin(GPIOC, GPIO_PIN_0, GPIO_PIN_SET);
-	  	  HAL_GPIO_WritePin(GPIOC, GPIO_PIN_1, GPIO_PIN_RESET);
-	  	  HAL_GPIO_WritePin(GPIOC, GPIO_PIN_2, GPIO_PIN_SET);
-	  	  HAL_GPIO_WritePin(GPIOC, GPIO_PIN_3, GPIO_PIN_SET);
+		HAL_GPIO_WritePin(GPIOC,GPIO_PIN_0,GPIO_PIN_SET);
+		HAL_GPIO_WritePin(GPIOC,GPIO_PIN_1,GPIO_PIN_RESET);
+		HAL_GPIO_WritePin(GPIOC,GPIO_PIN_2,GPIO_PIN_SET);
+		HAL_GPIO_WritePin(GPIOC,GPIO_PIN_3,GPIO_PIN_SET);
 
-	  	  col1 = HAL_GPIO_ReadPin(GPIOC, GPIO_PIN_4);
-	  	  col2 = HAL_GPIO_ReadPin(GPIOC, GPIO_PIN_5);
-	  	  col3 = HAL_GPIO_ReadPin(GPIOC, GPIO_PIN_6);
-	  	  col4 = HAL_GPIO_ReadPin(GPIOC, GPIO_PIN_7);
-	  	  if(!col1)
-	  	  {
-	  		  Lcd_cursor(&lcd, 0,1);
-	  		  Lcd_string(&lcd, " 4\n");
-	  		  col1=1;
-	  	  }
-	  	  else if(!col2)
-	  	  {
-	  	  		  Lcd_cursor(&lcd, 0,1);
-	  	  		  Lcd_string(&lcd, " 5\n");
-	  	  		  col2=1;
-	  	  }
-	  	  else if(!col3)
-	  	  	  {
-	  	  	  		  Lcd_cursor(&lcd, 0,1);
-	  	  	  		  Lcd_string(&lcd, " 6\n");
-	  	  	  		  col3=1;
-	  	  	  }
-	  	  else if(!col4)
-	  	  	  {
-	  	  	  		  Lcd_cursor(&lcd, 0,1);
-	  	  	  		  Lcd_string(&lcd, " X\n");
-	  	  	  		  col4=1;
-	  	  	  }
-	  	HAL_Delay(200);
-	  	HAL_GPIO_WritePin(GPIOC, GPIO_PIN_0, GPIO_PIN_SET);
-	  		  HAL_GPIO_WritePin(GPIOC, GPIO_PIN_1, GPIO_PIN_SET);
-	  		  HAL_GPIO_WritePin(GPIOC, GPIO_PIN_2, GPIO_PIN_RESET);
-	  		  HAL_GPIO_WritePin(GPIOC, GPIO_PIN_3, GPIO_PIN_SET);
+		col1=HAL_GPIO_ReadPin(GPIOC,GPIO_PIN_4);
+		col2=HAL_GPIO_ReadPin(GPIOC,GPIO_PIN_5);
+		col3=HAL_GPIO_ReadPin(GPIOC,GPIO_PIN_6);
+		col4=HAL_GPIO_ReadPin(GPIOC,GPIO_PIN_7);
+		Lcd_cursor(&lcd,0,1);
 
-	  		  col1 = HAL_GPIO_ReadPin(GPIOC, GPIO_PIN_4);
-	  		  col2 = HAL_GPIO_ReadPin(GPIOC, GPIO_PIN_5);
-	  		  col3 = HAL_GPIO_ReadPin(GPIOC, GPIO_PIN_6);
-	  		  col4 = HAL_GPIO_ReadPin(GPIOC, GPIO_PIN_7);
-	  		  if(!col1)
-	  		  {
-	  			  Lcd_cursor(&lcd, 0,1);
-	  			  Lcd_string(&lcd, "1\n");
-	  			  col1=1;
-	  		  }
-	  		  else if(!col2)
-	  		  {
-	  		  		  Lcd_cursor(&lcd, 0,1);
-	  		  		  Lcd_string(&lcd, " 2\n");
-	  		  		  col2=1;
-	  		  }
-	  		  else if(!col3)
-	  		  	  {
-	  		  	  		  Lcd_cursor(&lcd, 0,1);
-	  		  	  		  Lcd_string(&lcd, "3\n");
-	  		  	  		  col3=1;
-	  		  	  }
-	  		  else if(!col4)
-	  		  	  {
-	  		  	  		  Lcd_cursor(&lcd, 0,1);
-	  		  	  		  Lcd_string(&lcd, "-\n");
-	  		  	  		  col4=1;
-	  		  	  }
-	  		  HAL_Delay(200);
-	  		HAL_GPIO_WritePin(GPIOC, GPIO_PIN_0, GPIO_PIN_SET);
-	  			  HAL_GPIO_WritePin(GPIOC, GPIO_PIN_1, GPIO_PIN_SET);
-	  			  HAL_GPIO_WritePin(GPIOC, GPIO_PIN_2, GPIO_PIN_SET);
-	  			  HAL_GPIO_WritePin(GPIOC, GPIO_PIN_3, GPIO_PIN_RESET);
+		if(!col1)
+		{
+			Lcd_string(&lcd,"Key 4\n");
+			HAL_Delay(1000);
+		}
+		else if(!col2)
+		{
+			Lcd_string(&lcd,"Key 5\n");
+			HAL_Delay(1000);
+		}
+		else if(!col3)
+		{
+			Lcd_string(&lcd,"Key 6\n");
+			HAL_Delay(1000);
+		}
+		else if(!col4)
+		{
+			Lcd_string(&lcd,"Key x \n");
+			HAL_Delay(1000);
+		}
 
-	  			  col1 = HAL_GPIO_ReadPin(GPIOC, GPIO_PIN_4);
-	  			  col2 = HAL_GPIO_ReadPin(GPIOC, GPIO_PIN_5);
-	  			  col3 = HAL_GPIO_ReadPin(GPIOC, GPIO_PIN_6);
-	  			  col4 = HAL_GPIO_ReadPin(GPIOC, GPIO_PIN_7);
-	  			  if(!col1)
-	  			  {
-	  				  Lcd_cursor(&lcd, 0,1);
-	  				  Lcd_string(&lcd, "ON/C\n");
-	  				  col1=1;
-	  			  }
-	  			  else if(!col2)
-	  			  {
-	  			  		  Lcd_cursor(&lcd, 0,1);
-	  			  		  Lcd_string(&lcd, " 0\n");
-	  			  		  col2=1;
-	  			  }
-	  			  else if(!col3)
-	  			  	  {
-	  			  	  		  Lcd_cursor(&lcd, 0,1);
-	  			  	  		  Lcd_string(&lcd, " =\n");
-	  			  	  		  col3=1;
-	  			  	  }
-	  			  else if(!col4)
-	  			  	  {
-	  			  	  		  Lcd_cursor(&lcd, 0,1);
-	  			  	  		  Lcd_string(&lcd, " +\n");
-	  			  	  		  col4=1;
-	  			  	  }
-	  			  else
-	  			  {
-	  				  Lcd_cursor(&lcd,0,1);
-	  				  Lcd_string(&lcd,"no key pressed");
-	  			  }
+		HAL_GPIO_WritePin(GPIOC,GPIO_PIN_0,GPIO_PIN_SET);
+		HAL_GPIO_WritePin(GPIOC,GPIO_PIN_1,GPIO_PIN_SET);
+		HAL_GPIO_WritePin(GPIOC,GPIO_PIN_2,GPIO_PIN_RESET);
+		HAL_GPIO_WritePin(GPIOC,GPIO_PIN_3,GPIO_PIN_SET);
+
+		col1=HAL_GPIO_ReadPin(GPIOC,GPIO_PIN_4);
+		col2=HAL_GPIO_ReadPin(GPIOC,GPIO_PIN_5);
+		col3=HAL_GPIO_ReadPin(GPIOC,GPIO_PIN_6);
+		col4=HAL_GPIO_ReadPin(GPIOC,GPIO_PIN_7);
+		Lcd_cursor(&lcd,0,1);
+
+		if(!col1)
+		{
+			Lcd_string(&lcd,"Key 1\n");
+			HAL_Delay(1000);
+		}
+		else if(!col2){
+			Lcd_string(&lcd,"Key 2\n");
+			HAL_Delay(1000);
+		}
+		else if(!col3)
+		{
+			Lcd_string(&lcd,"Key 3\n");
+			HAL_Delay(1000);
+		}
+		else if(!col4)
+		{
+			Lcd_string(&lcd,"Key - \n");
+			HAL_Delay(1000);
+		}
+
+		HAL_GPIO_WritePin(GPIOC,GPIO_PIN_0,GPIO_PIN_SET);
+		HAL_GPIO_WritePin(GPIOC,GPIO_PIN_1,GPIO_PIN_SET);
+		HAL_GPIO_WritePin(GPIOC,GPIO_PIN_2,GPIO_PIN_SET);
+		HAL_GPIO_WritePin(GPIOC,GPIO_PIN_3,GPIO_PIN_RESET);
+
+		col1=HAL_GPIO_ReadPin(GPIOC,GPIO_PIN_4);
+		col2=HAL_GPIO_ReadPin(GPIOC,GPIO_PIN_5);
+		col3=HAL_GPIO_ReadPin(GPIOC,GPIO_PIN_6);
+		col4=HAL_GPIO_ReadPin(GPIOC,GPIO_PIN_7);
+		Lcd_cursor(&lcd,0,1);
+
+		if(!col1)
+		{
+			Lcd_string(&lcd,"Key ON/C \n");
+			HAL_Delay(1000);
+		}
+		else if(!col2){
+			Lcd_string(&lcd,"Key 0\n");
+			HAL_Delay(1000);
+		}
+		else if(!col3)
+		{
+			Lcd_string(&lcd,"Key =\n");
+			HAL_Delay(1000);
+		}
+		else if(!col4)
+		{
+			Lcd_string(&lcd,"Key + \n");
+			HAL_Delay(1000);
+		}
 }
+
 
 void SystemClock_Config(void)
 {
@@ -310,7 +351,7 @@ void SystemClock_Config(void)
   {
     Error_Handler();
   }
-  
+ 
   RCC_ClkInitStruct.ClockType = RCC_CLOCKTYPE_HCLK|RCC_CLOCKTYPE_SYSCLK
                               |RCC_CLOCKTYPE_PCLK1|RCC_CLOCKTYPE_PCLK2;
   RCC_ClkInitStruct.SYSCLKSource = RCC_SYSCLKSOURCE_HSI;
@@ -324,48 +365,50 @@ void SystemClock_Config(void)
   }
 }
 
-
 static void MX_GPIO_Init(void)
 {
   GPIO_InitTypeDef GPIO_InitStruct = {0};
-
   __HAL_RCC_GPIOC_CLK_ENABLE();
   __HAL_RCC_GPIOA_CLK_ENABLE();
   __HAL_RCC_GPIOB_CLK_ENABLE();
-
-  HAL_GPIO_WritePin(GPIOC, GPIO_PIN_0|GPIO_PIN_1|GPIO_PIN_2, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(GPIOC, GPIO_PIN_0|GPIO_PIN_1|GPIO_PIN_2|GPIO_PIN_3, GPIO_PIN_RESET);
 
   HAL_GPIO_WritePin(GPIOA, GPIO_PIN_0|GPIO_PIN_1|GPIO_PIN_2|GPIO_PIN_3, GPIO_PIN_RESET);
 
+ 
   HAL_GPIO_WritePin(GPIOB, GPIO_PIN_0|GPIO_PIN_1, GPIO_PIN_RESET);
 
-  GPIO_InitStruct.Pin = GPIO_PIN_0|GPIO_PIN_1|GPIO_PIN_2;
+  
+  GPIO_InitStruct.Pin = GPIO_PIN_0|GPIO_PIN_1|GPIO_PIN_2|GPIO_PIN_3;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
 
-  GPIO_InitStruct.Pin = GPIO_PIN_3;
-  GPIO_InitStruct.Mode = GPIO_MODE_ANALOG;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
-  HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
-
+  
   GPIO_InitStruct.Pin = GPIO_PIN_0|GPIO_PIN_1|GPIO_PIN_2|GPIO_PIN_3;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 
-  GPIO_InitStruct.Pin = GPIO_PIN_4|GPIO_PIN_5|GPIO_PIN_6|GPIO_PIN_7;
+  
+  GPIO_InitStruct.Pin = GPIO_PIN_4|GPIO_PIN_5|GPIO_PIN_6;
   GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
-  GPIO_InitStruct.Pull = GPIO_PULLUP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
   HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
 
+  
   GPIO_InitStruct.Pin = GPIO_PIN_0|GPIO_PIN_1;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+  
+  GPIO_InitStruct.Pin = GPIO_PIN_7;
+  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
+  GPIO_InitStruct.Pull = GPIO_PULLUP;
+  HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
 
 }
 
@@ -381,21 +424,16 @@ void Error_Handler(void)
 
 void assert_failed(uint8_t *file, uint32_t line)
 {
- 
+  
 }
-#endif
+#endif 
+
 ```
-
-
 ## Output screen shots of proteus  :
-![1](https://github.com/Suriya-Pravin-M/EXPERIMENT--05-INTERFACING-A-4X4-MATRIX-KEYPAD-AND-DISPLAY-THE-OUTPUT-ON-LCD/assets/150010919/9f9688da-bab3-49f1-9257-ab8eef80854e)
-![2](https://github.com/Suriya-Pravin-M/EXPERIMENT--05-INTERFACING-A-4X4-MATRIX-KEYPAD-AND-DISPLAY-THE-OUTPUT-ON-LCD/assets/150010919/55fbe891-3e31-4432-be8c-cecec0df8bb8)
-![3](https://github.com/Suriya-Pravin-M/EXPERIMENT--05-INTERFACING-A-4X4-MATRIX-KEYPAD-AND-DISPLAY-THE-OUTPUT-ON-LCD/assets/150010919/52075e5f-7c98-452f-b0f5-0f538f868c83)
-
-
-
- ## CIRCUIT DIAGRAM (EXPORT THE GRAPHICS TO PDF AND ADD THE SCREEN SHOT HERE): 
-![New Project](https://github.com/Suriya-Pravin-M/EXPERIMENT--05-INTERFACING-A-4X4-MATRIX-KEYPAD-AND-DISPLAY-THE-OUTPUT-ON-LCD/assets/150010919/3f25e4b5-d13f-4825-a781-51421f18fc46)
+<img width="1083" height="720" alt="image" src="https://github.com/user-attachments/assets/fb4a4bdd-d057-48b4-9cd4-fd625bbbe521" />
+ 
+## CIRCUIT DIAGRAM (EXPORT THE GRAPHICS TO PDF AND ADD THE SCREEN SHOT HERE): 
+<img width="1069" height="738" alt="image" src="https://github.com/user-attachments/assets/bb88a43e-4fd4-4476-bd10-bb760bdc7bee" />
 
  
 ## Result :
